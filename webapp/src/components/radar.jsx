@@ -14,7 +14,11 @@ const Radar = ({
 
   return (
     <div id="radar" className={`relative overflow-hidden origin-center`}>
-      <img ref={radarImageRef} className={`w-full h-auto`} src={radarImage} />
+      <img
+        ref={radarImageRef}
+        className={`w-full h-auto`}
+        src={radarImage}
+      />
 
       {playerArray.map((player) => (
         <Player

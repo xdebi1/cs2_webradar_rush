@@ -12,7 +12,7 @@ const PlayerCard = ({ playerData, isOnRightSide }) => {
 
   return (
     <li
-      style={{ opacity: `${(playerData.m_is_dead && `0.5`) || `1`}` }}
+      style={{ opacity: `${(playerData.m_is_dead && `0.5`) || (playerData.m_is_dormant && `0.55`) || `1`}` }}
       className={`flex ${isOnRightSide && `flex-row-reverse`}`}
     >
       <div

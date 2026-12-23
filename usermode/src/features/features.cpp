@@ -2,17 +2,20 @@
 
 void f::run()
 {
+	m_data = nlohmann::json{};
+	m_player_data = nlohmann::json{};
+	m_data["m_players"] = nlohmann::json::array();
+	m_data["m_local_team"] = 0;
+	m_data["m_map"] = "invalid";
+
 	if (!sdk::m_local_controller)
 		return;
 
 	const auto local_team = sdk::m_local_controller->m_iTeamNum();
+	m_data["m_local_team"] = local_team;
+
 	if (local_team == e_team::none || local_team == e_team::spec)
 		return;
-
-	m_data = nlohmann::json{};
-	m_player_data = nlohmann::json{};
-
-	m_data["m_local_team"] = local_team;
 
 	get_map();
 	get_player_info();
@@ -20,16 +23,37 @@ void f::run()
 
 void f::get_map()
 {
+	static std::string last_map_name;
 	const auto map_name = i::m_global_vars->m_map_name();
-	if (map_name.empty() || map_name.find("<empty>") != std::string::npos)
+	const auto map_name_invalid = map_name.empty()
+		|| map_name.find("<empty>") != std::string::npos
+		|| map_name.find('\\') != std::string::npos
+		|| map_name.find('/') != std::string::npos
+		|| map_name.find(':') != std::string::npos
+		|| map_name.find('.') != std::string::npos;
+	if (map_name_invalid)
 	{
-		m_data["m_map"] = "invalid";
-
 		LOG_WARNING("failed to get map name! updating m_global_vars");
 		i::m_global_vars = m_memory->read_t<c_global_vars*>(m_memory->find_pattern(CLIENT_DLL, GET_GLOBAL_VARS)->rip().as<c_global_vars*>());
+		const auto refreshed_map_name = i::m_global_vars ? i::m_global_vars->m_map_name() : std::string{};
+		const auto refreshed_invalid = refreshed_map_name.empty()
+			|| refreshed_map_name.find("<empty>") != std::string::npos
+			|| refreshed_map_name.find('\\') != std::string::npos
+			|| refreshed_map_name.find('/') != std::string::npos
+			|| refreshed_map_name.find(':') != std::string::npos
+			|| refreshed_map_name.find('.') != std::string::npos;
+		if (!refreshed_invalid)
+		{
+			last_map_name = refreshed_map_name;
+			m_data["m_map"] = refreshed_map_name;
+			return;
+		}
+
+		m_data["m_map"] = last_map_name.empty() ? "invalid" : last_map_name;
 		return;
 	}
 
+	last_map_name = map_name;
 	m_data["m_map"] = map_name;
 }
 

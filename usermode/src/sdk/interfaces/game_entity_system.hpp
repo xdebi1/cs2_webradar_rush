@@ -15,7 +15,17 @@ public:
 		if (!handle.is_valid())
 			return nullptr;
 
-		return m_memory->read_t<T>(this->get_entity_by_idx(handle.get_entry_idx()));
+		const auto identity = this->get_entity_by_idx(handle.get_entry_idx());
+		if (!identity)
+			return nullptr;
+
+		const auto stored = m_memory->read_t<uint32_t>(reinterpret_cast<uintptr_t>(identity) + 0x10);
+		if ((stored & ENT_ENTRY_MASK) != static_cast<uint32_t>(handle.get_entry_idx()))
+			return nullptr;
+		if ((stored >> NUM_SERIAL_NUM_SHIFT_BITS) != static_cast<uint32_t>(handle.get_serial_number()))
+			return nullptr;
+
+		return m_memory->read_t<T>(identity);
 	}
 
 private:

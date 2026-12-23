@@ -18,6 +18,10 @@ const Player = ({ playerData, mapData, radarImage, localTeam, settings }) => {
   const [lastKnownPosition, setLastKnownPosition] = useState(null);
   const radarPosition = getRadarPosition(mapData, playerData.m_position) || { x: 0, y: 0 };
   const invalidPosition = radarPosition.x <= 0 && radarPosition.y <= 0;
+  const isDormant = Boolean(playerData.m_is_dormant) && !playerData.m_is_dead;
+  const playerColor = isDormant
+    ? "#111111"
+    : (playerData.m_team == localTeam && playerColors[playerData.m_color]) || "red";
 
   const playerRef = useRef();
   const playerBounding = (playerRef.current &&
@@ -74,8 +78,8 @@ const Player = ({ playerData, mapData, radarImage, localTeam, settings }) => {
         <div
           className={`w-full h-full rounded-[50%_50%_50%_0%] rotate-[315deg]`}
           style={{
-
-            backgroundColor: `${(playerData.m_team == localTeam && playerColors[playerData.m_color]) || `red`}`,
+            backgroundColor: playerColor,
+            outline: isDormant ? "2px solid #ffffff" : "none",
             opacity: `${(playerData.m_is_dead && `0.8`) || (invalidPosition && `0`) || `1`}`,
           }}
         />

@@ -81,6 +81,7 @@ class c_game_scene_node
 {
 public:
 	SCHEMA_ADD_FIELD(f_vector, m_vecAbsOrigin, "CGameSceneNode->m_vecAbsOrigin");
+	SCHEMA_ADD_FIELD(bool, m_bDormant, "CGameSceneNode->m_bDormant");
 };
 
 class c_base_entity : public c_entity_instance
@@ -91,7 +92,7 @@ public:
 	SCHEMA_ADD_FIELD(e_team, m_iTeamNum, "C_BaseEntity->m_iTeamNum");
 	SCHEMA_ADD_FIELD(c_base_entity*, m_hOwnerEntity, "C_BaseEntity->m_hOwnerEntity");
 
-	const f_vector& get_scene_origin();
+	f_vector get_scene_origin();
 };
 
 class c_player_weapon_services
@@ -142,12 +143,13 @@ class c_cs_player_controller : public c_base_player_controller
 public:
 	SCHEMA_ADD_FIELD(c_in_game_money_services*, m_pInGameMoneyServices, "CCSPlayerController->m_pInGameMoneyServices");
 	SCHEMA_ADD_FIELD(e_colors, m_iCompTeammateColor, "CCSPlayerController->m_iCompTeammateColor");
+	SCHEMA_ADD_FIELD(c_base_handle, m_hPlayerPawn, "CCSPlayerController->m_hPlayerPawn");
 	SCHEMA_ADD_STRING(m_sSanitizedPlayerName, "CCSPlayerController->m_sSanitizedPlayerName");
 
 	static c_cs_player_controller* get_local_player_controller();
 	c_cs_player_pawn* get_player_pawn();
 	const e_colors get_color();
-	const f_vector& get_vec_origin();
+	f_vector get_vec_origin();
 };
 
 class c_planted_c4 : public c_base_entity

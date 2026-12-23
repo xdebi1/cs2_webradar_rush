@@ -19,10 +19,7 @@
     printf(" [warning] " str "\n", __VA_ARGS__)
 
 #define LOG_ERROR(str, ...) \
-    { \
-        const auto filename = std::filesystem::path(__FILE__).filename().string(); \
-        printf(" [error] [%s:%d] " str "\n", filename.c_str(), __LINE__, __VA_ARGS__); \
-    }
+    printf(" [error] " str "\n", __VA_ARGS__)
 
 #define INIT_STEP(name, expr) \
     if (!(expr)) \

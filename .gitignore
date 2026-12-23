@@ -1,0 +1,10 @@
+.vs/
+.idea/
+*.user
+*.log
+*.pdb
+*.exe
+**/node_modules/
+**/vcpkg_installed/
+**/release/
+**/dist/
